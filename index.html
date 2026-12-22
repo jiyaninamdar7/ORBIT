@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbit - Your Little Universe</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0c1020;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    padding: 25px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #252c45;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #a78bfa;
+}
+
+.logo span {
+    color: white;
+}
+
+.date {
+    color: #a5b4fc;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1050px;
+    margin: auto;
+    padding: 45px 20px;
+}
+
+.welcome {
+    margin-bottom: 35px;
+}
+
+.welcome h1 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    color: #a5acc5;
+    line-height: 1.6;
+}
+
+.highlight {
+    color: #a78bfa;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 22px;
+}
+
+.card {
+    background: #171d34;
+    border: 1px solid #293250;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 22px;
+}
+
+.card h2 {
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.subtitle {
+    color: #9ca9c9;
+    font-size: 14px;
+    margin-top: -10px;
+    margin-bottom: 18px;
+}
+
+.task-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    background: #0c1226;
+    border: 1px solid #35405f;
+    padding: 13px;
+    color: white;
+    border-radius: 9px;
+    outline: none;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 9px;
+    padding: 12px 17px;
+    background: #8b5cf6;
+    color: white;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #7041d8;
+}
+
+.task {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #202945;
+    padding: 13px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    gap: 10px;
+}
+
+.task-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-wrap: anywhere;
+}
+
+.task input {
+    width: 17px;
+    height: 17px;
+    accent-color: #a78bfa;
+}
+
+.task.completed span {
+    text-decoration: line-through;
+    color: #8490aa;
+}
+
+.delete {
+    background: #3a253d;
+    padding: 8px 10px;
+}
+
+.progress-circle {
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    margin: 15px auto;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(
+        #a78bfa 0deg,
+        #a78bfa var(--progress),
+        #303957 var(--progress),
+        #303957 360deg
+    );
+}
+
+.inner-circle {
+    width: 110px;
+    height: 110px;
+    background: #171d34;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.center {
+    text-align: center;
+}
+
+.quote {
+    color: #c4b5fd;
+    line-height: 1.7;
+    font-size: 16px;
+    min-height: 65px;
+}
+
+.quote-btn {
+    margin-top: 15px;
+}
+
+.feature {
+    color: #c4cbe0;
+    line-height: 2;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8791aa;
+    border-top: 1px solid #252c45;
+    font-size: 13px;
+}
+
+@media(max-width: 700px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 20px;
+    }
+
+    .welcome h1 {
+        font-size: 29px;
+    }
+
+    .task-form {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">✦ Orbit<span>.</span></div>
+    <div class="date" id="today"></div>
+</header>
+
+<main>
+
+    <div class="welcome">
+        <h1>Your little universe. <span class="highlight">Your rules.</span></h1>
+        <p>
+            Every big achievement starts with a small step.
+            Make today count!
+        </p>
+    </div>
+
+    <div class="grid">
+
+        <div>
+
+            <div class="card">
+                <h2>✦ Today's Mission</h2>
+                <p class="subtitle">Add your tasks and complete them.</p>
+
+                <form class="task-form" id="taskForm">
+                    <input
+                        type="text"
+                        id="taskInput"
+                        placeholder="What do you want to do?"
+                        maxlength="100"
+                        required
+                    >
+                    <button type="submit">Add Task +</button>
+                </form>
+
+                <div id="taskList"></div>
+            </div>
+
+            <div class="card">
+                <h2>🚀 Your Progress</h2>
+                <p class="subtitle">Every completed task is a victory.</p>
+
+                <div class="progress-circle" id="progressCircle">
+                    <div class="inner-circle" id="progressText">
+                        0%
+                    </div>
+                </div>
+
+                <p class="center" id="progressMessage">
+                    Your journey starts now!
+                </p>
+            </div>
+
+        </div>
+
+        <div>
+
+            <div class="card center">
+                <h2>🌙 Daily Inspiration</h2>
+
+                <p class="quote" id="quote">
+                    "Small steps every day lead to big changes."
+                </p>
+
+                <button class="quote-btn" onclick="newQuote()">
+                    New Inspiration
+                </button>
+            </div>
+
+            <div class="card">
+                <h2>✨ About Orbit</h2>
+
+                <p class="feature">
+                    🌱 Build better habits<br>
+                    🎯 Focus on your goals<br>
+                    🚀 Track your progress<br>
+                    💜 Celebrate small wins
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    Made with curiosity and code. © 2026 Orbit.
+</footer>
+
+<script>
+
+const today = new Date();
+
+document.getElementById("today").textContent =
+    today.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+let tasks = JSON.parse(localStorage.getItem("orbitTasks")) || [];
+
+const quotes = [
+    "Small steps every day lead to big changes.",
+    "Your future is created by what you do today.",
+    "Dream big. Start small. Act now.",
+    "Progress is better than perfection.",
+    "Believe in yourself and keep moving forward.",
+    "You are capable of amazing things."
+];
+
+function saveTasks() {
+    localStorage.setItem("orbitTasks", JSON.stringify(tasks));
+}
+
+function addTask(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("taskInput");
+    const taskName = input.value.trim();
+
+    if (taskName === "") return;
+
+    tasks.push({
+        id: Date.now(),
+        name: taskName,
+        completed: false
+    });
+
+    input.value = "";
+
+    saveTasks();
+    renderTasks();
+}
+
+function toggleTask(id) {
+    tasks = tasks.map(task => {
+        if (task.id === id) {
+            task.completed = !task.completed;
+        }
+        return task;
+    });
+
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+
+    saveTasks();
+    renderTasks();
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+
+    list.innerHTML = "";
+
+    if (tasks.length === 0) {
+        list.innerHTML =
+            '<p class="subtitle">No tasks yet. Add your first task!</p>';
+    }
+
+    tasks.forEach(task => {
+        const item = document.createElement("div");
+
+        item.className = task.completed
+            ? "task completed"
+            : "task";
+
+        const left = document.createElement("label");
+        left.className = "task-left";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => {
+            toggleTask(task.id);
+        });
+
+        const name = document.createElement("span");
+        name.textContent = task.name;
+
+        const remove = document.createElement("button");
+        remove.className = "delete";
+        remove.textContent = "✕";
+        remove.addEventListener("click", () => {
+            deleteTask(task.id);
+        });
+
+        left.appendChild(checkbox);
+        left.appendChild(name);
+
+        item.appendChild(left);
+        item.appendChild(remove);
+
+        list.appendChild(item);
+    });
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const total = tasks.length;
+
+    const completed = tasks.filter(
+        task => task.completed
+    ).length;
+
+    const percent = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    document.getElementById("progressText").textContent =
+        percent + "%";
+
+    document.getElementById("progressCircle")
+        .style.setProperty("--progress", (percent * 3.6) + "deg");
+
+    let message = "Your journey starts now!";
+
+    if (percent === 100 && total > 0) {
+        message = "Amazing! All missions completed! 🎉";
+    } else if (percent > 0) {
+        message = "Great work! Keep going! 🚀";
+    }
+
+    document.getElementById("progressMessage").textContent =
+        message;
+}
+
+function newQuote() {
+    const randomIndex = Math.floor(
+        Math.random() * quotes.length
+    );
+
+    document.getElementById("quote").textContent =
+        '"' + quotes[randomIndex] + '"';
+}
+
+document.getElementById("taskForm")
+    .addEventListener("submit", addTask);
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
